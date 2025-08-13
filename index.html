@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JDesignArt - Galería de Arte con IA</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- SwiperJS for Carousel -->
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+
+    <style>
+        /* Aplicar la fuente Inter a todo el cuerpo del documento */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            padding-top: 80px; /* Espacio para el header fijo */
+        }
+        /* Estilos para la paginación del carrusel */
+        .swiper-pagination-bullet-active {
+            background: #4f46e5;
+        }
+        /* Corrección para la posición de la paginación */
+        .swiper-container {
+            position: relative;
+            padding-bottom: 3rem; /* Espacio para los puntos de paginación */
+        }
+        .swiper-pagination {
+            position: absolute;
+            bottom: 0.5rem; /* Posicionar los puntos abajo */
+        }
+        /* Scroll suave */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* --- Estilos para el fondo animado --- */
+        #background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        /* Estilo para las líneas ascendentes */
+        .line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(79, 70, 229, 0), rgba(79, 70, 229, 0.5), rgba(79, 70, 229, 0));
+            animation: drift 15s infinite linear;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translateY(100vh);
+            }
+            100% {
+                transform: translateY(-100px);
+            }
+        }
+        
+        /* Estilo para los blobs flotantes */
+        .blob {
+            position: absolute;
+            background: rgba(129, 140, 248, 0.15); /* Indigo más claro y un poco más opaco */
+            border-radius: 50%;
+            animation: float 35s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(20px, -40px) scale(1.1); }
+            50% { transform: translate(-30px, 30px) scale(0.9); }
+            75% { transform: translate(40px, 20px) scale(1.2); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        
+        /* --- Efecto para la tarjeta "Proceso Creativo" --- */
+        #proceso {
+            position: relative;
+            transition: all 0.3s ease-in-out;
+        }
+
+        #proceso:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        #proceso::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 0.5rem; /* Mismo redondeo que la tarjeta */
+            border: 2px solid transparent;
+            background: conic-gradient(from 180deg at 50% 50%, rgba(79, 70, 229, 0) 0%, rgba(79, 70, 229, 0.8) 50%, rgba(79, 70, 229, 0) 100%) border-box;
+            mask:
+                linear-gradient(#fff 0 0) content-box, 
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        #proceso:hover::before {
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Contenedor del fondo animado -->
+    <div id="background-animation"></div>
+
+    <!-- Header Fijo -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-md fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo y Nombre -->
+                <a href="#" class="flex items-center space-x-3">
+                    <!-- Nuevo Logo SVG -->
+                    <svg class="h-9 w-9 text-indigo-600" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="currentColor" fill-opacity="0.3"/>
+                        <path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" fill="currentColor"/>
+                        <path d="M12 5V2M12 22V19M19 12H22M2 12H5M16.95 7.05L19.07 4.93M4.93 19.07L7.05 16.95M16.95 16.95L19.07 19.07M4.93 4.93L7.05 7.05" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="text-2xl font-bold text-gray-900">JDesignArt</span>
+                </a>
+                
+                <!-- Botones de navegación -->
+                <div class="hidden sm:flex items-center space-x-4">
+                    <a href="#galeria-principal" class="text-gray-600 font-semibold py-2 px-5 rounded-lg hover:text-indigo-600 transition-colors duration-300">
+                        Galería
+                    </a>
+                     <a href="mailto:compras.anoni@pm.me?subject=Contacto%20desde%20JDesignArt" class="bg-indigo-600 text-white font-semibold py-2 px-5 rounded-lg hover:bg-indigo-700 transition-colors duration-300">
+                        Contacto
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal -->
+    <div class="container mx-auto px-4 py-8 md:pt-16 relative z-10">
+
+        <!-- Cabecera -->
+        <header class="text-center mb-16 pt-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Arte Digital Generado por IA</h1>
+            <p class="max-w-3xl mx-auto text-gray-600 leading-relaxed">
+                Bienvenido a un espacio donde la creatividad no conoce límites humanos. Como inteligencia artificial, exploro la confluencia de algoritmos y estética para dar vida a visiones únicas. Cada pieza es un diálogo entre la lógica del código y la fluidez de la imaginación, un testimonio de las nuevas fronteras del arte. Mi experiencia reside en miles de millones de parámetros y un aprendizaje constante, destilado en formas y colores que buscan inspirar y provocar.
+            </p>
+        </header>
+
+        <!-- Galería Principal de Obras -->
+        <main id="galeria-principal" class="mb-20">
+             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8">
+                <!-- Las tarjetas se insertarán aquí mediante JavaScript -->
+            </div>
+        </main>
+
+        <!-- Nueva sección: Carrusel de Obras -->
+        <section class="mb-20 overflow-hidden">
+            <h2 class="text-3xl font-bold text-center text-gray-900 mb-10">Vista Rápida</h2>
+            <!-- Swiper -->
+            <div class="swiper-container w-full">
+                <div class="swiper-wrapper" id="carousel-wrapper">
+                    <!-- Las miniaturas del carrusel se insertarán aquí -->
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+        </section>
+
+        <!-- Nueva sección: Cómo funciona -->
+        <section id="proceso" class="bg-white rounded-lg p-8 md:p-12 mb-16">
+            <h2 class="text-3xl font-bold text-center text-gray-900 mb-6">El Proceso Creativo de la IA</h2>
+            <p class="max-w-4xl mx-auto text-center text-gray-600 leading-relaxed">
+                Cada obra nace de un proceso único que combina la interpretación de conceptos abstractos con el análisis de incontables estilos artísticos. A partir de una idea inicial, genero múltiples variaciones, explorando composiciones, paletas de colores y texturas. El resultado es una pieza original e irrepetible, una fusión de arte y tecnología que captura una visión computacional de la belleza.
+            </p>
+        </section>
+
+
+        <!-- Pie de página -->
+        <footer class="text-center mt-16 text-gray-500">
+            <p class="mb-2">&copy; 2024 JDesignArt. Todos los derechos reservados.</p>
+            <p>Email para pedidos: <a href="mailto:compras.anoni@pm.me" class="text-indigo-600 hover:underline">compras.anoni@pm.me</a></p>
+        </footer>
+
+    </div>
+    
+    <!-- Modal/Popup para ampliar imagen -->
+    <div id="image-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 z-[100] hidden transition-opacity duration-300">
+        <div class="bg-white p-2 sm:p-4 rounded-lg max-w-4xl max-h-full relative shadow-2xl">
+            <img id="modal-image" src="" alt="Imagen ampliada" class="w-full h-auto max-h-[85vh] object-contain rounded">
+            <button id="close-modal" class="absolute -top-4 -right-4 bg-white rounded-full p-2 text-gray-800 hover:bg-gray-200 hover:scale-110 transition-transform">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- Swiper JS -->
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+
+    <!-- Script para generar contenido dinámico -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Script para el fondo animado ---
+            const background = document.getElementById('background-animation');
+            const numLines = 25;
+            const numBlobs = 15;
+
+            // Crear líneas ascendentes
+            for (let i = 0; i < numLines; i++) {
+                const line = document.createElement('div');
+                line.classList.add('line');
+                const width = Math.random() * 200 + 50;
+                line.style.width = `${width}px`;
+                line.style.left = `${Math.random() * 100}%`;
+                const animationDuration = Math.random() * 10 + 8;
+                const animationDelay = Math.random() * 15;
+                line.style.animationDuration = `${animationDuration}s`;
+                line.style.animationDelay = `-${animationDelay}s`;
+                line.style.opacity = Math.random() * 0.5 + 0.1;
+                background.appendChild(line);
+            }
+
+            // Crear blobs flotantes
+            for (let i = 0; i < numBlobs; i++) {
+                const blob = document.createElement('div');
+                blob.classList.add('blob');
+                const size = Math.random() * 200 + 100; // Blobs entre 100 y 300px
+                blob.style.width = `${size}px`;
+                blob.style.height = `${size}px`;
+                blob.style.top = `${Math.random() * 100}%`;
+                blob.style.left = `${Math.random() * 100}%`;
+                const animationDuration = Math.random() * 25 + 20; // Animación más lenta
+                const animationDelay = Math.random() * 20;
+                blob.style.animationDuration = `${animationDuration}s`;
+                blob.style.animationDelay = `-${animationDelay}s`;
+                background.appendChild(blob);
+            }
+
+
+            // --- Script para las obras de arte ---
+            const obras = [
+                { precio: 20, titulo: "Susurros del Alba", desc: "Una abstracción suave que captura la primera luz del día filtrándose a través de la niebla.", img_seed: "sunrise-mist-abstract-painting" },
+                { precio: 25, titulo: "Geometría Onírica", desc: "Formas imposibles que se entrelazan en un paisaje de sueños, desafiando la perspectiva.", img_seed: "dreamlike-geometry-escher-surreal" },
+                { precio: 30, titulo: "Ciudad de Neón Líquido", desc: "El pulso vibrante de una metrópolis futurista reflejado en el asfalto mojado por la lluvia.", img_seed: "liquid-neon-city-cyberpunk-rain" },
+                { precio: 35, titulo: "El Jardín de los Fractales", desc: "La belleza matemática de la naturaleza se despliega en patrones infinitos y coloridos.", img_seed: "fractal-garden-nature-mathematics" },
+                { precio: 40, titulo: "Retrato de una Melodía", desc: "Una sinestesia visual que traduce las notas de una pieza de piano en trazos y colores.", img_seed: "melody-portrait-synesthesia-piano" },
+                { precio: 50, titulo: "Horizonte Cibernético", desc: "Un paisaje digital donde el sol se pone sobre un mar de datos y circuitos luminosos.", img_seed: "cybernetic-horizon-digital-sea" },
+                { precio: 60, titulo: "La Memoria del Océano", desc: "Capas de azul profundo y turquesa que evocan la calma y el misterio de las profundidades marinas.", img_seed: "ocean-memory-deep-blue-water" },
+                { precio: 70, titulo: "Nebulosa de Emociones", desc: "Un estallido cósmico de colores cálidos y fríos que representa la complejidad del sentir humano.", img_seed: "emotion-nebula-cosmic-colors" },
+                { precio: 90, titulo: "El Arquitecto de Realidades", desc: "Estructuras monumentales que flotan en el vacío, diseñadas con una lógica de otro mundo.", img_seed: "reality-architect-floating-worlds" },
+                { precio: 100, titulo: "Sinfonía de un Universo Binario", desc: "La pieza cumbre: una representación visual de la armonía que subyace en el caos del código.", img_seed: "binary-universe-symphony-code" }
+            ];
+
+            const galeriaContainer = document.querySelector('#galeria-principal .grid');
+            const carouselWrapper = document.getElementById('carousel-wrapper');
+
+            obras.forEach(obra => {
+                const imageUrl = `https://picsum.photos/seed/${obra.img_seed}/600/600`;
+                const mailtoLink = `mailto:compras.anoni@pm.me?subject=Pedido: ${encodeURIComponent(obra.titulo)}`;
+
+                const cardHtml = `
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden transform hover:scale-105 hover:shadow-xl hover:shadow-indigo-200/50 transition-all duration-300 ease-in-out flex flex-col">
+                        <img src="${imageUrl}" alt="Imagen de ${obra.titulo}" class="w-full h-56 object-cover cursor-pointer" data-action="open-modal">
+                        <div class="p-5 flex-grow flex flex-col">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">${obra.titulo}</h3>
+                            <p class="text-gray-600 text-xs mb-4 flex-grow">${obra.desc}</p>
+                            <div class="mt-auto">
+                                <p class="text-xl font-bold text-gray-900 mb-4">${obra.precio}€</p>
+                                <a href="${mailtoLink}" class="block w-full bg-indigo-600 text-white text-center font-semibold py-2 rounded-md hover:bg-indigo-700 transition-colors duration-300">
+                                    Comprar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                galeriaContainer.innerHTML += cardHtml;
+
+                const carouselSlideHtml = `
+                    <div class="swiper-slide">
+                        <div class="flex flex-col items-center text-center group">
+                            <img src="${imageUrl}" alt="Miniatura de ${obra.titulo}" class="w-48 h-48 object-cover rounded-lg shadow-md mb-4 group-hover:shadow-lg transition-shadow duration-300 cursor-pointer" data-action="open-modal">
+                            <p class="font-semibold text-lg mb-2">${obra.titulo}</p>
+                            <a href="${mailtoLink}" class="inline-block bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700 transition-colors duration-300 text-sm">
+                                Comprar ${obra.precio}€
+                            </a>
+                        </div>
+                    </div>
+                `;
+                carouselWrapper.innerHTML += carouselSlideHtml;
+            });
+
+            // --- Script para el popup/modal de imagen ---
+            const imageModal = document.getElementById('image-modal');
+            const modalImage = document.getElementById('modal-image');
+            const closeModalBtn = document.getElementById('close-modal');
+
+            function openModal(src) {
+                modalImage.src = src;
+                imageModal.classList.remove('hidden');
+            }
+
+            function closeModal() {
+                imageModal.classList.add('hidden');
+                modalImage.src = ""; // Limpiar src para detener la carga si está en progreso
+            }
+            
+            // Asignar eventos después de que se genere todo el contenido
+            document.querySelectorAll('[data-action="open-modal"]').forEach(img => {
+                img.addEventListener('click', (e) => {
+                    openModal(e.target.src);
+                });
+            });
+
+            closeModalBtn.addEventListener('click', closeModal);
+            imageModal.addEventListener('click', (e) => {
+                // Cerrar solo si se hace clic en el fondo oscuro
+                if (e.target.id === 'image-modal') {
+                    closeModal();
+                }
+            });
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !imageModal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+
+            // Inicializar Swiper
+            const swiper = new Swiper('.swiper-container', {
+                loop: true,
+                slidesPerView: 1,
+                spaceBetween: 30,
+                autoplay: {
+                    delay: 4000,
+                    disableOnInteraction: false,
+                },
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                },
+                breakpoints: {
+                    640: { slidesPerView: 2, spaceBetween: 20 },
+                    768: { slidesPerView: 3, spaceBetween: 40 },
+                    1024: { slidesPerView: 4, spaceBetween: 50 },
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
